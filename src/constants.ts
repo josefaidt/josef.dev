@@ -23,9 +23,34 @@ export const SITE_OWNER_SOCIALS = [
 ] as const
 export const SITE_OWNER_PROJECTS = [
   {
-    name: "a/links",
-    url: "https://a-links.io",
-    description: "an extension for short, composable bookmarks.",
+    name: "keyhaw",
+    url: "https://keyhaw.dev",
+    description: "Modern auth, powered by passkeys.",
+  },
+  {
+    name: "amoeba",
+    url: "https://getamoeba.app",
+    description: "A fluid macOS app for talking with an agent.",
+  },
+  {
+    name: "offensive-name-filter",
+    url: "https://github.com/josefaidt/offensive-name-filter",
+    description: "Keeps offensive names out of your app.",
+  },
+  {
+    name: "astro-blur-images",
+    url: "https://astro-blur-images.josef.dev",
+    description: "Remark and rehype plugins that blur images in Astro.",
+  },
+  {
+    name: "markdown-to-docx",
+    url: "https://github.com/josefaidt/markdown-to-docx",
+    description: "Markdown to Word, styled after Salesforce's Quip.",
+  },
+  {
+    name: "xdg-config-stow",
+    url: "https://github.com/josefaidt/xdg-config-stow",
+    description: "GNU stow for XDG dotfiles, written in Rust.",
   },
 ]
 export const SITE_TITLE = "josef.dev" as const
