@@ -163,16 +163,6 @@ const shapes = [
   .stripes {
     position: relative;
     height: calc(var(--top) + var(--row) * var(--count));
-    animation: draw 1.2s cubic-bezier(0.6, 0, 0.15, 1) backwards;
-  }
-
-  @keyframes draw {
-    from {
-      clip-path: inset(0 100% 0 0);
-    }
-    to {
-      clip-path: inset(0);
-    }
   }
 
   /* Ends the stripes at the right edge of the rows and rounds the last row's corner */
@@ -366,10 +356,6 @@ const shapes = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .stripes {
-      animation: none;
-    }
-
     .arrow,
     .project .name {
       transition: none;
