@@ -23,8 +23,7 @@ export const SITE_OWNER_SOCIALS = [
 ] as const
 interface Project {
   name: string
-  /** Left out until the project has a public address, and then nothing links to it */
-  url?: string
+  url: string
   description: string
   /** Gets a stripe on the homepage. The logo has four colors, so feature at most four. */
   featured?: boolean
@@ -45,6 +44,7 @@ export const SITE_OWNER_PROJECTS: Project[] = [
   },
   {
     name: "multiplayer games",
+    url: "https://games.voltron.workers.dev",
     description: "Checkers, chess, poker, and more with friends.",
     featured: true,
   },

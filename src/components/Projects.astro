@@ -70,29 +70,17 @@ const shapes = [
     </div>
     <h2 id="projects-heading">Projects</h2>
     <ul class="featured">
-      {featured.map((project) => {
-        const Tag = project.url ? "a" : "div"
-        return (
-          <li>
-            <Tag
-              class="project"
-              {...(project.url && {
-                href: project.url,
-                target: "_blank",
-                rel: "noopener noreferrer",
-              })}
-            >
-              <span class="name">{project.name}</span>
-              <span class="description">{project.description}</span>
-              {project.url && (
-                <svg class="arrow" viewBox="0 0 14 14" aria-hidden="true">
-                  <path d="M4 2h8v8M12 2L2 12" />
-                </svg>
-              )}
-            </Tag>
-          </li>
-        )
-      })}
+      {featured.map((project) => (
+        <li>
+          <a class="project" href={project.url} target="_blank" rel="noopener noreferrer">
+            <span class="name">{project.name}</span>
+            <span class="description">{project.description}</span>
+            <svg class="arrow" viewBox="0 0 14 14" aria-hidden="true">
+              <path d="M4 2h8v8M12 2L2 12" />
+            </svg>
+          </a>
+        </li>
+      ))}
     </ul>
   </div>
   <ul class="others">
@@ -286,7 +274,7 @@ const shapes = [
     transition: translate 350ms var(--ease);
   }
 
-  a.project:hover .name {
+  .project:hover .name {
     translate: 6px 0;
   }
 

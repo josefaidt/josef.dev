@@ -10,10 +10,8 @@ import {
 // Nothing here changes per request, so it ships as a static file instead of running in the Worker
 export const prerender = true
 
-const link = (name: string, url?: string, note?: string) => {
-  const label = url ? `[${name}](${url})` : name
-  return note ? `- ${label}: ${note}` : `- ${label}`
-}
+const link = (name: string, url: string, note?: string) =>
+  note ? `- [${name}](${url}): ${note}` : `- [${name}](${url})`
 
 /**
  * The /llms.txt summary of the site, in the format from https://llmstxt.org. It reads the same
