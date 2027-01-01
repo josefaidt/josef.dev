@@ -60,7 +60,7 @@ const links = [
     >
       <span class="font-bold">PROJECTS</span>
       <ul class="grid gap-y-1 list-none">
-        {SITE_OWNER_PROJECTS.map((project) => (
+        {SITE_OWNER_PROJECTS.filter((project) => project.url).map((project) => (
           <li>
             <a
               class:list={[

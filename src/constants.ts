@@ -21,21 +21,38 @@ export const SITE_OWNER_SOCIALS = [
     url: "https://github.com/josefaidt",
   },
 ] as const
-export const SITE_OWNER_PROJECTS = [
+interface Project {
+  name: string
+  /** Left out until the project has a public address, and then nothing links to it */
+  url?: string
+  description: string
+  /** Gets a stripe on the homepage. The logo has four colors, so feature at most four. */
+  featured?: boolean
+}
+
+export const SITE_OWNER_PROJECTS: Project[] = [
   {
     name: "keyhaw",
     url: "https://keyhaw.dev",
     description: "Modern auth, powered by passkeys.",
+    featured: true,
   },
   {
     name: "amoeba",
     url: "https://getamoeba.app",
     description: "A fluid macOS app for talking with an agent.",
+    featured: true,
+  },
+  {
+    name: "multiplayer games",
+    description: "Checkers, chess, poker, and more with friends.",
+    featured: true,
   },
   {
     name: "offensive-name-filter",
     url: "https://github.com/josefaidt/offensive-name-filter",
     description: "Keeps offensive names out of your app.",
+    featured: true,
   },
   {
     name: "astro-blur-images",

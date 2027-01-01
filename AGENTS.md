@@ -14,11 +14,11 @@ Personal landing page built with Astro 7 + Cloudflare Workers (SSR). Deployed wi
 
 ```
 src/
-  components/       # BaseHead, Header, Footer, CurrentlyPlaying, Logo, HeaderLink, WebMCP
+  components/       # BaseHead, Header, Footer, CurrentlyPlaying, Projects, Logo, HeaderLink, WebMCP
   layouts/          # Layout.astro, MDXLayout.astro
   lib/spotify.ts    # Spotify Web API wrapper for the currently-playing ticker
   pages/
-    index.astro     # landing page: logo, socials, currently playing
+    index.astro     # landing page: logo, socials, currently playing, projects
     uses.mdx
     llms.txt.ts     # /llms.txt, prerendered from constants
     api/auth/       # Spotify OAuth callback
@@ -27,6 +27,8 @@ src/
 ```
 
 Socials render from `SITE_OWNER_SOCIALS` in `src/constants.ts`, on the landing page and in the footer. Each `name` lowercased must be a `simple-icons` icon name. The same list feeds `/llms.txt` and the `get_socials` WebMCP tool.
+
+Projects render from `SITE_OWNER_PROJECTS` in the same file: on the landing page, where `featured` ones get a stripe each, in the footer, and in `/llms.txt`.
 
 ## WebMCP
 
