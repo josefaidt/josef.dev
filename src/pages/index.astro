@@ -2,6 +2,7 @@
 import { Icon } from "astro-icon/components"
 import BaseHead from "../components/BaseHead.astro"
 import CurrentlyPlaying from "../components/CurrentlyPlaying.astro"
+import Projects from "../components/Projects.astro"
 import { SITE_DESCRIPTION, SITE_OWNER_SOCIALS } from "../constants"
 
 /**
@@ -13,8 +14,8 @@ Astro.cache.set({ maxAge: 15, swr: 45 })
 ---
 
 <BaseHead title="josef.dev" description={SITE_DESCRIPTION} />
-<div class="flex flex-col min-h-screen">
-  <div class="flex items-center justify-center flex-1">
+<main class="flex flex-col justify-center min-h-screen gap-y-22 pt-20 pb-16">
+  <div class="flex items-center justify-center">
     <div class="relative">
       <!--
         Each link is padded into a 26x34px tap target, larger than the 18px icon, and the targets
@@ -60,7 +61,8 @@ Astro.cache.set({ maxAge: 15, swr: 45 })
       <CurrentlyPlaying />
     </div>
   </div>
-</div>
+  <Projects />
+</main>
 
 <style>
   h1 {

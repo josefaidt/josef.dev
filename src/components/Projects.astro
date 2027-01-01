@@ -1,0 +1,378 @@
+---
+import { SITE_OWNER_PROJECTS } from "../constants"
+
+const featured = SITE_OWNER_PROJECTS.filter((project) => project.featured)
+const others = SITE_OWNER_PROJECTS.filter((project) => !project.featured)
+
+interface Stripes {
+  /** Thickness of a band before it opens into a row */
+  band: number
+  /** Height of a row, the same as `--row` in the styles below */
+  row: number
+  /** Distance from the top of the bands to the first row, the same as `--top` below */
+  top: number
+}
+
+const RADIUS = 20
+/** Far enough for a band to reach past both edges of any screen. The wrapper clips it. */
+const REACH = 4000
+
+/** An arc to the given point, turning right when `sweep` is 1 and left when it is 0 */
+const corner = (sweep: 0 | 1, x: number, y: number) => `A${RADIUS} ${RADIUS} 0 0 ${sweep} ${x} ${y}`
+
+/**
+ * Each stripe is one path: a thin band from the left edge, down, then right as a full row. Every
+ * corner has the same radius, so each stripe is the one before it, moved. A stripe runs 1px under
+ * the next one, which is drawn over it, so no background shows through between them.
+ */
+function stripes({ band, row, top }: Stripes): string[] {
+  const count = featured.length
+
+  return featured.map((_, index) => {
+    const upper = band * index
+    const lower = upper + band
+    const left = band * (count - 1 - index)
+    const right = left + band
+    const start = top + row * index
+    const end = start + row
+    const overlap = index < count - 1 ? 1 : 0
+
+    return [
+      `M${-REACH} ${upper}H${right - RADIUS}`,
+      corner(1, right, upper + RADIUS),
+      `V${start - RADIUS}`,
+      corner(0, right + RADIUS, start),
+      `H${REACH}V${end + overlap}H${left + RADIUS}`,
+      corner(1, left, end - RADIUS),
+      `V${lower + RADIUS}`,
+      corner(0, left - RADIUS, lower),
+      `H${-REACH}Z`,
+    ].join("")
+  })
+}
+
+const shapes = [
+  { class: "wide", paths: stripes({ band: 9, row: 40, top: 84 }) },
+  { class: "narrow", paths: stripes({ band: 5, row: 72, top: 54 }) },
+]
+---
+
+<section aria-labelledby="projects-heading" style={`--count: ${featured.length}`}>
+  <div class="stripes">
+    <div class="clip" aria-hidden="true">
+      {shapes.map((shape) => (
+        <svg class={shape.class} width="1" height="1">
+          {shape.paths.map((path) => (
+            <path d={path} />
+          ))}
+        </svg>
+      ))}
+    </div>
+    <h2 id="projects-heading">Projects</h2>
+    <ul class="featured">
+      {featured.map((project) => (
+        <li>
+          <a class="project" href={project.url} target="_blank" rel="noopener noreferrer">
+            <span class="name">{project.name}</span>
+            <span class="description">{project.description}</span>
+            <svg class="arrow" viewBox="0 0 14 14" aria-hidden="true">
+              <path d="M4 2h8v8M12 2L2 12" />
+            </svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <ul class="others">
+    {others.map((project) => (
+      <li>
+        <a href={project.url} target="_blank" rel="noopener noreferrer">
+          <span class="name">{project.name}</span>
+          <svg class="arrow" viewBox="0 0 14 14" aria-hidden="true">
+            <path d="M4 2h8v8M12 2L2 12" />
+          </svg>
+          <span class="description">{project.description}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  section {
+    /* The logo's four colors, in the logo's order, each with a text color that reads on it */
+    --stripe-1: var(--color-cream);
+    --stripe-2: var(--color-orange);
+    --stripe-3: var(--color-accent);
+    --stripe-4: var(--color-rouge-800);
+    --on-stripe-1: var(--color-rouge-950);
+    --on-stripe-2: #2f110c;
+    --on-stripe-3: #2a0d10;
+    --on-stripe-4: #fbeadb;
+
+    --band: 9px;
+    --row: 40px;
+    --top: 84px;
+    --radius: 20px;
+    --width: min(760px, 100vw - 64px);
+    --left: calc(50% - var(--width) / 2);
+    --text-left: calc(var(--left) + var(--band) * var(--count) + 24px);
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+    font-family:
+      Familjen Grotesk,
+      sans-serif;
+    font-size: 15px;
+  }
+
+  @media (prefers-color-scheme: light) {
+    section {
+      --stripe-1: var(--color-rouge-800);
+      --stripe-2: var(--color-cream);
+      --stripe-3: var(--color-orange);
+      --stripe-4: var(--color-accent);
+      --on-stripe-1: #fbeadb;
+      --on-stripe-2: var(--color-rouge-950);
+      --on-stripe-3: #2f110c;
+      --on-stripe-4: #2a0d10;
+    }
+  }
+
+  ul {
+    list-style: none;
+  }
+
+  .name {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .arrow {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    transition: translate 350ms var(--ease);
+  }
+
+  a:hover .arrow {
+    translate: 3px -3px;
+  }
+
+  .stripes {
+    position: relative;
+    height: calc(var(--top) + var(--row) * var(--count));
+    animation: draw 1.2s cubic-bezier(0.6, 0, 0.15, 1) backwards;
+  }
+
+  @keyframes draw {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  /* Ends the stripes at the right edge of the rows and rounds the last row's corner */
+  .clip {
+    position: absolute;
+    inset: 0 var(--left) 0 0;
+    overflow: hidden;
+    border-bottom-right-radius: var(--radius);
+    pointer-events: none;
+  }
+
+  /* Rounds the first row's corner, which sits partway down the clipped box */
+  .clip::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--top) - 1px);
+    right: 0;
+    width: var(--radius);
+    height: calc(var(--radius) + 1px);
+    background: radial-gradient(
+      circle at 0 100%,
+      transparent calc(var(--radius) - 0.5px),
+      var(--josef-background-color) var(--radius)
+    );
+  }
+
+  .clip svg {
+    position: absolute;
+    top: 0;
+    left: calc(100% - var(--width));
+    overflow: visible;
+  }
+
+  .clip .narrow {
+    display: none;
+  }
+
+  .clip path:nth-child(1) {
+    fill: var(--stripe-1);
+  }
+  .clip path:nth-child(2) {
+    fill: var(--stripe-2);
+  }
+  .clip path:nth-child(3) {
+    fill: var(--stripe-3);
+  }
+  .clip path:nth-child(4) {
+    fill: var(--stripe-4);
+  }
+
+  h2 {
+    position: absolute;
+    left: var(--text-left);
+    bottom: calc(var(--row) * var(--count) + 10px);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+
+  .featured {
+    position: absolute;
+    top: var(--top);
+    left: var(--text-left);
+    right: var(--left);
+  }
+
+  .featured li:nth-child(1) {
+    color: var(--on-stripe-1);
+  }
+  .featured li:nth-child(2) {
+    color: var(--on-stripe-2);
+  }
+  .featured li:nth-child(3) {
+    color: var(--on-stripe-3);
+  }
+  .featured li:nth-child(4) {
+    color: var(--on-stripe-4);
+  }
+
+  .project {
+    display: grid;
+    grid-template-columns: 222px minmax(0, 1fr) 12px;
+    gap: 16px;
+    align-items: center;
+    height: var(--row);
+    padding-right: 20px;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  .project:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -5px;
+  }
+
+  .project .name {
+    font-size: 18px;
+    transition: translate 350ms var(--ease);
+  }
+
+  .project:hover .name {
+    translate: 6px 0;
+  }
+
+  .others {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    width: var(--width);
+    margin: 36px auto 0;
+    padding-inline: 24px;
+  }
+
+  .others a {
+    display: block;
+    text-decoration: none;
+  }
+
+  .others .name {
+    font-size: 17px;
+  }
+
+  .others a:hover .name {
+    text-decoration: underline 2px var(--josef-primary-color);
+    text-underline-offset: 4px;
+  }
+
+  .others .arrow {
+    display: inline-block;
+    margin-left: 8px;
+  }
+
+  .others .description {
+    display: block;
+    margin-top: 3px;
+    line-height: 1.4;
+    color: var(--josef-text-color-muted);
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 700px) {
+    section {
+      --band: 5px;
+      --row: 72px;
+      --top: 54px;
+      --width: calc(100vw - 28px);
+      --text-left: 54px;
+    }
+
+    .clip .wide {
+      display: none;
+    }
+
+    .clip .narrow {
+      display: block;
+    }
+
+    h2 {
+      bottom: calc(var(--row) * var(--count) + 8px);
+      font-size: 24px;
+    }
+
+    .project {
+      grid-template-columns: minmax(0, 1fr) 12px;
+      gap: 3px 12px;
+      align-content: center;
+      padding-right: 16px;
+    }
+
+    .project .name {
+      font-size: 19px;
+    }
+
+    .project .description {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+
+    .others {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+      width: auto;
+      margin: 32px 18px 0 54px;
+      padding-inline: 0;
+    }
+
+    .others .name {
+      font-size: 18px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stripes {
+      animation: none;
+    }
+
+    .arrow,
+    .project .name {
+      transition: none;
+    }
+  }
+</style>
