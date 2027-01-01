@@ -1,6 +1,6 @@
 # josef.dev
 
-Personal landing page built with Astro 7 + Cloudflare Workers (SSR). Deployed via Wrangler to `josef.dev`.
+Personal landing page built with Astro 7 + Cloudflare Workers (SSR). Deployed with the `cf` CLI to `josef.dev`.
 
 ## Stack
 
@@ -39,19 +39,19 @@ There are no posts. The blog was removed; its content is in git history.
 ```sh
 bun dev            # dev server
 bun run build      # production build
-bun run preview    # build + wrangler dev (local Worker)
+bun run preview    # build + astro preview (local Worker)
 bun run check      # astro type check
-bun run lint       # oxlint, warnings fail
+bun run lint       # oxlint, type-aware, warnings fail
 bun run fmt        # oxfmt, writes
 bun run fmt:check  # oxfmt, checks only
-bun run deploy     # wrangler deploy to Cloudflare
+bun run deploy     # cf deploy, builds and deploys to Cloudflare
 ```
 
 Before calling a change done, run `bun run fmt:check`, `bun run lint`, `bun run check`, and `bun run build`. CI runs the same four on every pull request.
 
 ## Environment variables
 
-Defined via Astro env schema in `astro.config.mjs`, all server-secret, and validated at build time:
+Defined via Astro env schema in `astro.config.ts`, all server-secret, and validated at build time. `cloudflare.config.ts` declares each one too, so a deploy fails if the Worker is missing it:
 
 - `SPOTIFY_CLIENT_ID`
 - `SPOTIFY_CLIENT_SECRET`
@@ -61,8 +61,8 @@ Locally they come from `.env.local`. CI builds with placeholders, since the only
 
 ## Linting and formatting
 
-oxlint (`.oxlintrc.jsonc`) and oxfmt (`.oxfmtrc.jsonc`). The lint rules are a lean subset of keyhaw's, without type-aware rules. The pre-commit hook in `.git-hooks/` checks staged files and fixes nothing; `bun install` points git at it through the `prepare` script. A Claude Code hook formats each file an agent edits.
+oxlint (`.oxlintrc.jsonc`) and oxfmt (`.oxfmtrc.jsonc`). The lint rules are keyhaw's, without its custom plugin and the rules for React, tests, and Effect. Type-aware rules run through `oxlint-tsgolint` and skip `.astro` files. They read the types in `.astro/`, so run `bun run check` first on a fresh checkout. TypeScript stays on 6 until `@astrojs/check` supports 7. The pre-commit hook in `.git-hooks/` checks staged files and fixes nothing; `bun install` points git at it through the `prepare` script. One Claude Code hook formats each file an agent edits, and another installs dependencies and generates Astro's types when a session starts or enters a worktree.
 
 ## Releases and deployment
 
-Cut a release with the `release` skill, which runs the release workflow. It bumps the version, tags, deploys to Cloudflare, and publishes release notes. Wrangler config is in `wrangler.jsonc`. Routes: `josef.dev` and `www.josef.dev` as custom domains on Cloudflare zone `josef.dev`.
+Cut a release with the `release` skill, which runs the release workflow. It bumps the version, tags, deploys to Cloudflare, and publishes release notes. Worker config is in `cloudflare.config.ts`, and the build writes to `.cloudflare/output/`. Domains: `josef.dev` and `www.josef.dev` as custom domains on Cloudflare zone `josef.dev`.

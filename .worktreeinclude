@@ -1,0 +1,2 @@
+# Gitignored files Claude Code copies into a worktree when it creates one
+.env.local

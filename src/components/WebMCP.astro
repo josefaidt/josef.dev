@@ -9,8 +9,8 @@
 <script>
   import { SITE_OWNER_SOCIALS } from "../constants"
 
-  document.modelContext
-    ?.registerTool({
+  try {
+    await document.modelContext?.registerTool({
       name: "get_socials",
       title: "Get socials",
       description: "List josef's social profiles, each with the network's name and a profile URL.",
@@ -18,5 +18,7 @@
       annotations: { readOnlyHint: true },
       execute: async () => SITE_OWNER_SOCIALS,
     })
-    .catch((error) => console.error("WebMCP: could not register get_socials", error))
+  } catch (error) {
+    console.error("WebMCP: could not register get_socials", error)
+  }
 </script>

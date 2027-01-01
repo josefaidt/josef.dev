@@ -1,47 +1,155 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  // A lean subset of keyhaw's rules: the bug classes that apply to a small Astro site on Workers.
-  // Type-aware rules are left off, so linting needs no tsgolint binary.
-  "plugins": ["oxc", "typescript", "unicorn", "import"],
+  // keyhaw's rules, without its custom plugin and the rules for React, tests, and Effect. Every rule
+  // in these categories is on, and pedantic, restriction, and style rules are chosen one at a time.
+  "categories": { "correctness": "error", "suspicious": "error", "perf": "error" },
+  "plugins": ["oxc", "typescript", "unicorn", "import", "promise", "node"],
   "rules": {
-    // Type-only imports are a top-level `import type`, never an inline `type` specifier
-    "import/consistent-type-specifier-style": ["error", "prefer-top-level"],
-    "import/no-duplicates": "error",
-    "import/first": "error",
-    "import/no-cycle": "error",
-    "import/no-commonjs": "error",
-    "typescript/no-explicit-any": "error",
-    "typescript/no-non-null-assertion": "error",
+    // Off: a stylesheet is imported for its effect
+    "import/no-unassigned-import": "off",
+    // Off: Response.json() is typed `any`, and the Spotify SDK's types describe what it returns
+    "typescript/no-unsafe-assignment": "off",
+    "typescript/no-unsafe-return": "off",
+    // Pedantic, chosen one at a time
+    "eslint/no-case-declarations": "error",
+    "eslint/no-fallthrough": "error",
+    "eslint/no-prototype-builtins": "error",
+    "eslint/no-redeclare": "error",
+    "typescript/return-await": "error",
+    "unicorn/no-unnecessary-slice-end": "error",
+    "unicorn/no-useless-promise-resolve-reject": "error",
+    "unicorn/prefer-at": "error",
+    "unicorn/prefer-dom-node-append": "error",
+    "unicorn/prefer-import-meta-properties": "error",
+    "unicorn/prefer-native-coercion-functions": "error",
+    "unicorn/prefer-single-call": "error",
+    "unicorn/prefer-string-replace-all": "error",
+    "unicorn/prefer-string-slice": "error",
+    "eslint/array-callback-return": "error",
+    "eslint/eqeqeq": "error",
+    "eslint/no-inner-declarations": "error",
+    "eslint/no-loop-func": "error",
+    "eslint/no-self-compare": "error",
+    "eslint/no-throw-literal": "error",
+    "eslint/radix": "error",
     "typescript/ban-ts-comment": ["error", { "ts-expect-error": "allow-with-description" }],
-    // `{} as T` asserts a shape nothing checked
+    "typescript/no-deprecated": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-function-type": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/only-throw-error": "error",
+    "typescript/prefer-includes": "error",
+    "typescript/prefer-promise-reject-errors": "error",
+    "typescript/prefer-ts-expect-error": "error",
+    "typescript/restrict-plus-operands": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "unicorn/consistent-empty-array-spread": "error",
+    "unicorn/new-for-builtins": "error",
+    "unicorn/no-hex-escape": "error",
+    "unicorn/no-instanceof-array": "error",
+    "unicorn/no-object-as-default-parameter": "error",
+    "unicorn/no-typeof-undefined": "error",
+    "unicorn/prefer-array-some": "error",
+    "unicorn/prefer-date-now": "error",
+    "unicorn/prefer-math-min-max": "error",
+    "unicorn/prefer-regexp-test": "error",
+    "unicorn/prefer-type-error": "error",
+    // Restriction, chosen one at a time
+    "eslint/no-regex-spaces": "error",
+    "typescript/no-empty-object-type": "error",
+    "unicorn/no-magic-array-flat-depth": "error",
+    "eslint/no-alert": "error",
+    "eslint/no-console": ["error", { "allow": ["warn", "error"] }],
+    "eslint/no-empty": "error",
+    "eslint/no-eq-null": "error",
+    "eslint/no-sequences": "error",
+    "eslint/no-var": "error",
+    "import/no-commonjs": "error",
+    "import/no-cycle": "error",
+    "oxc/bad-bitwise-operator": "error",
+    "oxc/no-barrel-file": "error",
+    "promise/catch-or-return": "error",
+    "typescript/explicit-module-boundary-types": "error",
+    "typescript/no-dynamic-delete": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-import-type-side-effects": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-non-null-asserted-nullish-coalescing": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-require-imports": "error",
+    "unicorn/no-abusive-eslint-disable": "error",
+    "unicorn/no-document-cookie": "error",
+    "unicorn/no-length-as-slice-end": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "unicorn/prefer-number-properties": "error",
+    // Style, chosen one at a time
+    "eslint/object-shorthand": "error",
+    "eslint/prefer-arrow-callback": ["error", { "allowNamedFunctions": true }],
+    "eslint/prefer-object-has-own": "error",
+    "unicorn/catch-error-name": "error",
+    "unicorn/prefer-string-raw": "error",
+    "eslint/default-case-last": "error",
+    "eslint/guard-for-in": "error",
+    "eslint/no-new-func": "error",
+    "eslint/no-return-assign": "error",
+    "eslint/no-script-url": "error",
+    "eslint/no-template-curly-in-string": "error",
+    "eslint/prefer-const": "error",
+    "import/consistent-type-specifier-style": ["error", "prefer-top-level"],
+    "import/first": "error",
+    "import/no-duplicates": "error",
+    "import/no-mutable-exports": "error",
+    "promise/no-nesting": "error",
+    "promise/no-return-wrap": "error",
+    "promise/param-names": "error",
+    "promise/prefer-await-to-then": "error",
+    "promise/prefer-catch": "error",
     "typescript/consistent-type-assertions": [
       "error",
       { "assertionStyle": "as", "objectLiteralTypeAssertions": "never" }
     ],
-    "eqeqeq": "error",
-    "no-var": "error",
-    "prefer-const": "error",
-    "no-empty": "error",
-    "no-throw-literal": "error",
-    "no-alert": "error",
-    "no-self-compare": "error",
-    "no-sequences": "error",
-    "no-template-curly-in-string": "error",
-    "radix": "error",
-    "eslint/no-console": ["error", { "allow": ["warn", "error"] }],
+    "typescript/consistent-type-exports": "error",
+    "typescript/prefer-find": "error",
+    "typescript/prefer-readonly": "error",
+    "typescript/prefer-regexp-exec": "error",
+    "unicorn/consistent-date-clone": "error",
+    "unicorn/consistent-existence-index-check": "error",
     "unicorn/error-message": "error",
+    "unicorn/filename-case": ["error", { "case": "kebabCase" }],
+    "unicorn/prefer-array-index-of": "error",
+    "unicorn/prefer-dom-node-text-content": "error",
+    "unicorn/prefer-optional-catch-binding": "error",
+    "unicorn/prefer-structured-clone": "error",
+    "unicorn/text-encoding-identifier-case": "error",
     "unicorn/throw-new-error": "error",
-    "unicorn/prefer-node-protocol": "error",
-    "unicorn/no-document-cookie": "error",
-    "unicorn/no-abusive-eslint-disable": "error",
-    "unicorn/prefer-optional-catch-binding": "error"
+    // Nursery
+    "eslint/no-useless-assignment": "error",
+    "import/export": "error",
+    "eslint/no-undef": "error",
+    "promise/no-return-in-finally": "error",
+    // Correctness rules with options
+    "typescript/no-floating-promises": ["error", { "ignoreVoid": false }]
   },
-  "env": {
-    "builtin": true
-  },
+  "overrides": [
+    {
+      // Components are PascalCase, acronyms included, as in `WebMCP.astro`
+      "files": ["**/*.astro"],
+      "rules": { "unicorn/filename-case": "off" }
+    },
+    {
+      // A page's file name is its URL
+      "files": ["src/pages/**"],
+      "rules": { "unicorn/filename-case": "off" }
+    }
+  ],
+  "env": { "builtin": true, "browser": true, "astro": true },
   "options": {
+    // Runs through oxlint-tsgolint, and skips .astro files
+    "typeAware": true,
     // A suppression whose rule no longer fires is dead weight
     "reportUnusedDisableDirectives": "error"
   },
-  "ignorePatterns": [".claude/worktrees/*", "**/.astro/**", "**/.wrangler/**", "**/dist/**"]
+  "ignorePatterns": [".claude/worktrees/*", "**/.astro/**", "**/.cloudflare/**", "**/dist/**"]
 }

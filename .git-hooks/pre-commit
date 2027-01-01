@@ -6,7 +6,7 @@ set -e
 # Checks the staged paths and fixes nothing, so a commit never picks up an unstaged edit. A failure
 # names the command that fixes it.
 STAGED=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR)
-FMT=$(echo "$STAGED" | grep -E '\.(ts|tsx|js|jsx|cjs|mjs|json|jsonc|yaml|yml|toml|css|md|mdx|html)$' || true)
+FMT=$(echo "$STAGED" | grep -E '\.(ts|tsx|js|jsx|cjs|mjs|json|jsonc|yaml|yml|toml|css|md|mdx|html|astro)$' || true)
 LINT=$(echo "$STAGED" | grep -E '\.(ts|tsx|js|jsx|cjs|mjs|astro)$' || true)
 
 if [ -n "$FMT" ]; then

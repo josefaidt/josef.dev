@@ -37,21 +37,19 @@ const links = [
     >
       <span class="font-bold">LINKS</span>
       <ul class="grid gap-y-1 list-none">
-        {
-          links.map((link) => (
-            <li>
-              <a
-                class:list={[
-                  // base
-                  "",
-                ]}
-                href={link.url}
-              >
-                {link.name}
-              </a>
-            </li>
-          ))
-        }
+        {links.map((link) => (
+          <li>
+            <a
+              class:list={[
+                // base
+                "",
+              ]}
+              href={link.url}
+            >
+              {link.name}
+            </a>
+          </li>
+        ))}
       </ul>
     </div>
     <div
@@ -62,27 +60,21 @@ const links = [
     >
       <span class="font-bold">PROJECTS</span>
       <ul class="grid gap-y-1 list-none">
-        {
-          SITE_OWNER_PROJECTS.map((project) => (
-            <li>
-              <a
-                class:list={[
-                  // base
-                  "flex flex-auto align-center gap-x-1",
-                ]}
-                href={project.url}
-                target="_blank"
-              >
-                {project.name}
-                <Icon
-                  class="inline-block self-center"
-                  name="gg:external"
-                  size={20}
-                />
-              </a>
-            </li>
-          ))
-        }
+        {SITE_OWNER_PROJECTS.map((project) => (
+          <li>
+            <a
+              class:list={[
+                // base
+                "flex flex-auto align-center gap-x-1",
+              ]}
+              href={project.url}
+              target="_blank"
+            >
+              {project.name}
+              <Icon class="inline-block self-center" name="gg:external" size={20} />
+            </a>
+          </li>
+        ))}
       </ul>
     </div>
   </div>
@@ -90,26 +82,24 @@ const links = [
     <span>&copy; {today.getFullYear()} josef</span>
     <div class="grid grid-flow-col gap-x-4">
       <!-- <Icon name="simple-icons:github" size={18} /> -->
-      {
-        SITE_OWNER_SOCIALS.map((social) => (
-          <a
-            class:list={[
-              // base
-              "inline-block",
-            ]}
-            href={social.url}
-            rel="noopener noreferrer"
-            target="_blank"
-            aria-label={`Visit ${social.name}`}
-          >
-            <Icon
-              class="hover:text-accent"
-              name={`simple-icons:${social.name.toLowerCase()}`}
-              size={18}
-            />
-          </a>
-        ))
-      }
+      {SITE_OWNER_SOCIALS.map((social) => (
+        <a
+          class:list={[
+            // base
+            "inline-block",
+          ]}
+          href={social.url}
+          rel="noopener noreferrer"
+          target="_blank"
+          aria-label={`Visit ${social.name}`}
+        >
+          <Icon
+            class="hover:text-accent"
+            name={`simple-icons:${social.name.toLowerCase()}`}
+            size={18}
+          />
+        </a>
+      ))}
     </div>
   </div>
 </footer>
