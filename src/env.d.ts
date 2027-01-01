@@ -1,9 +1,3 @@
-type Runtime = import("@astrojs/cloudflare").Runtime<Env>
-
-declare namespace App {
-  interface Locals extends Runtime {}
-}
-
 /**
  * The part of WebMCP the site uses, from https://webmachinelearning.github.io/webmcp/. TypeScript's
  * DOM types don't cover it yet, and browsers without it leave `document.modelContext` undefined.

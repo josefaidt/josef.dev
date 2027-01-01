@@ -12,7 +12,12 @@ pnpm-debug.log*
 # no dotenv files
 .env*
 
-# wrangler files
+# Worker builds, generated types, and local state
+.cloudflare
+# left over from Wrangler
 .wrangler
 .dev.vars*
-worker-configuration.d.ts
+
+# no local Claude Code settings or worktrees
+.claude/settings.local.json
+.claude/worktrees

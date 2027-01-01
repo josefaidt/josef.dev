@@ -15,5 +15,5 @@
       }
     }
   ],
-  "ignorePatterns": [".claude/worktrees/*", "**/.astro/**", "**/.wrangler/**", "**/dist/**"]
+  "ignorePatterns": [".claude/worktrees/*", "**/.astro/**", "**/.cloudflare/**", "**/dist/**"]
 }

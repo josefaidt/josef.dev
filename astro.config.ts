@@ -1,4 +1,3 @@
-// @ts-check
 import cloudflare from "@astrojs/cloudflare"
 import { cacheCloudflare } from "@astrojs/cloudflare/cache"
 import mdx from "@astrojs/mdx"
@@ -20,6 +19,8 @@ export default defineConfig({
     provider: cacheCloudflare(),
   },
   output: "server",
+  // Nothing reads Astro sessions, so skip the KV binding the adapter would otherwise add
+  session: false,
   site: "https://josef.dev",
   env: {
     schema: {

@@ -16,12 +16,13 @@
     "deny": ["Read(**/.env)", "Read(**/.env.local)", "Read(**/.dev.vars*)"]
   },
   "hooks": {
-    "WorktreeCreate": [
+    "SessionStart": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/worktree-create.sh"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/setup-workspace.sh",
+            "timeout": 120
           }
         ]
       }
@@ -32,14 +33,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/worktree-setup.sh",
-            "async": true,
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/setup-workspace.sh",
             "timeout": 120
           }
         ]
       },
       {
-        "matcher": "Edit|Write|MultiEdit",
+        "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
