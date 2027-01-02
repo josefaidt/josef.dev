@@ -14,18 +14,23 @@ interface Stripes {
 }
 
 const RADIUS = 20
-/** Far enough for a band to reach past both edges of any screen. The wrapper clips it. */
+/** Far enough for a row or a band to run past whatever clips it */
 const REACH = 4000
+/** How far the bands on the left stick out past the rows on a wide screen */
+const START = 132
+/** How far the bands on the right hang below the last row, level with the text beside them */
+const TAIL = 108
 
 /** An arc to the given point, turning right when `sweep` is 1 and left when it is 0 */
 const corner = (sweep: 0 | 1, x: number, y: number) => `A${RADIUS} ${RADIUS} 0 0 ${sweep} ${x} ${y}`
 
 /**
- * Each stripe is one path: a thin band from the left edge, down, then right as a full row. Every
- * corner has the same radius, so each stripe is the one before it, moved. A stripe runs 1px under
- * the next one, which is drawn over it, so no background shows through between them.
+ * The left side of each stripe: a thin band that runs right, turns down, then turns right again and
+ * opens into a row. Every corner has the same radius, so each stripe is the one before it, moved.
+ * The ends of the bands share one 45 degree cut, `reach` to the left of the rows. A stripe runs 1px
+ * under the next one, which is drawn over it, so no background shows through between them.
  */
-function stripes({ band, row, top }: Stripes): string[] {
+function starts({ band, row, top }: Stripes, reach: number): string[] {
   const count = featured.length
 
   return featured.map((_, index) => {
@@ -38,7 +43,7 @@ function stripes({ band, row, top }: Stripes): string[] {
     const overlap = index < count - 1 ? 1 : 0
 
     return [
-      `M${-REACH} ${upper}H${right - RADIUS}`,
+      `M${upper - reach} ${upper}H${right - RADIUS}`,
       corner(1, right, upper + RADIUS),
       `V${start - RADIUS}`,
       corner(0, right + RADIUS, start),
@@ -46,28 +51,60 @@ function stripes({ band, row, top }: Stripes): string[] {
       corner(1, left, end - RADIUS),
       `V${lower + RADIUS}`,
       corner(0, left - RADIUS, lower),
+      `H${lower - reach}Z`,
+    ].join("")
+  })
+}
+
+/**
+ * The right side of each stripe: the row turns down and narrows back into a band, which ends in the
+ * same cut as on the left. X is 0 at the right edge of the rows, so everything is drawn left of it.
+ */
+function tails({ band, row, top }: Stripes): string[] {
+  const count = featured.length
+  const tip = top + row * count + TAIL
+
+  return featured.map((_, index) => {
+    const overlap = index < count - 1 ? 1 : 0
+    const outer = -band * index
+    const inner = outer - band - overlap
+    const start = top + row * index
+    const end = start + row + overlap
+
+    return [
+      `M${-REACH} ${start}H${outer - RADIUS}`,
+      corner(1, outer, start + RADIUS),
+      `V${tip + outer}L${inner} ${tip + inner}V${end + RADIUS}`,
+      corner(0, inner - RADIUS, end),
       `H${-REACH}Z`,
     ].join("")
   })
 }
 
+const wide: Stripes = { band: 9, row: 40, top: 84 }
+const narrow: Stripes = { band: 5, row: 72, top: 54 }
+
 const shapes = [
-  { class: "wide", paths: stripes({ band: 9, row: 40, top: 84 }) },
-  { class: "narrow", paths: stripes({ band: 5, row: 72, top: 54 }) },
+  { class: "wide start", paths: starts(wide, START) },
+  { class: "wide tail", paths: tails(wide) },
+  { class: "narrow", paths: starts(narrow, REACH) },
 ]
 ---
 
-<section aria-labelledby="projects-heading" style={`--count: ${featured.length}`}>
+<section
+  aria-labelledby="projects-heading"
+  style={`--count: ${featured.length}; --tail: ${TAIL}px`}
+>
   <div class="stripes">
-    <div class="clip" aria-hidden="true">
-      {shapes.map((shape) => (
-        <svg class={shape.class} width="1" height="1">
+    {shapes.map((shape) => (
+      <div class:list={["clip", shape.class]} aria-hidden="true">
+        <svg width="1" height="1">
           {shape.paths.map((path) => (
             <path d={path} />
           ))}
         </svg>
-      ))}
-    </div>
+      </div>
+    ))}
     <h2 id="projects-heading">Projects</h2>
     <ul class="featured">
       {featured.map((project) => (
@@ -114,7 +151,7 @@ const shapes = [
     --row: 40px;
     --top: 84px;
     --radius: 20px;
-    --width: min(760px, 100vw - 64px);
+    --width: min(800px, 100vw - 64px);
     --left: calc(50% - var(--width) / 2);
     --text-left: calc(var(--left) + var(--band) * var(--count) + 24px);
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -165,17 +202,51 @@ const shapes = [
     height: calc(var(--top) + var(--row) * var(--count));
   }
 
-  /* Ends the stripes at the right edge of the rows and rounds the last row's corner */
   .clip {
     position: absolute;
-    inset: 0 var(--left) 0 0;
     overflow: hidden;
-    border-bottom-right-radius: var(--radius);
     pointer-events: none;
   }
 
+  .clip svg {
+    position: absolute;
+    top: 0;
+    overflow: visible;
+  }
+
+  /*
+   * The two sides are drawn apart, so the rows can be any width between them. They meet in the
+   * middle of the rows, where one runs 1px over the other.
+   */
+  .start {
+    inset: 0 50% 0 0;
+  }
+
+  .start svg {
+    left: calc(100% - var(--width) / 2);
+  }
+
+  .tail {
+    inset: 0 0 calc(var(--tail) * -1) calc(50% - 1px);
+  }
+
+  .tail svg {
+    left: calc(var(--width) / 2 + 1px);
+  }
+
+  /* On phones the bands come from the left edge, and the stripes end at the right edge of the rows */
+  .narrow {
+    display: none;
+    inset: 0 var(--left) 0 0;
+    border-bottom-right-radius: var(--radius);
+  }
+
+  .narrow svg {
+    left: calc(100% - var(--width));
+  }
+
   /* Rounds the first row's corner, which sits partway down the clipped box */
-  .clip::after {
+  .narrow::after {
     content: "";
     position: absolute;
     top: calc(var(--top) - 1px);
@@ -187,17 +258,6 @@ const shapes = [
       transparent calc(var(--radius) - 0.5px),
       var(--josef-background-color) var(--radius)
     );
-  }
-
-  .clip svg {
-    position: absolute;
-    top: 0;
-    left: calc(100% - var(--width));
-    overflow: visible;
-  }
-
-  .clip .narrow {
-    display: none;
   }
 
   .clip path:nth-child(1) {
@@ -227,7 +287,7 @@ const shapes = [
     position: absolute;
     top: var(--top);
     left: var(--text-left);
-    right: var(--left);
+    right: calc(var(--left) + var(--band) * var(--count));
   }
 
   .featured li:nth-child(1) {
@@ -249,7 +309,7 @@ const shapes = [
     gap: 16px;
     align-items: center;
     height: var(--row);
-    padding-right: 20px;
+    padding-right: 24px;
     line-height: 1.25;
     text-decoration: none;
   }
@@ -274,7 +334,7 @@ const shapes = [
     gap: 24px;
     width: var(--width);
     margin: 36px auto 0;
-    padding-inline: 24px;
+    padding-inline: 24px calc(var(--band) * var(--count) + 24px);
   }
 
   .others a {
@@ -304,6 +364,13 @@ const shapes = [
     text-wrap: pretty;
   }
 
+  /* Keeps each description on one line when the rows are at their narrowest */
+  @media (max-width: 860px) {
+    .project {
+      grid-template-columns: 180px minmax(0, 1fr) 12px;
+    }
+  }
+
   @media (max-width: 700px) {
     section {
       --band: 5px;
@@ -313,12 +380,16 @@ const shapes = [
       --text-left: 54px;
     }
 
-    .clip .wide {
+    .wide {
       display: none;
     }
 
-    .clip .narrow {
+    .narrow {
       display: block;
+    }
+
+    .featured {
+      right: var(--left);
     }
 
     h2 {
